@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>photobooth ♡</title>
+    <meta
+      name="claude:search"
+      content="A cute pastel photobooth. Use your laptop or phone camera to snap one to four photos with soft filters and sparkle effects, then download them as a classic photobooth strip with a colored frame. Also like a selfie strip maker or photo strip generator."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fff4ec;
+        --dot: #ffd9e6;
+        --surface: #ffffff;
+        --ink: #4a2e4f;
+        --on-accent: #4a2e4f;
+        --pink: #ffb8d1;
+        --rose: #ff7aa8;
+        --lav: #dccbff;
+        --mint: #c9f2e0;
+        --butter: #ffefa8;
+        --r: 22px;
+        --sh: 4px 4px 0 var(--ink);
+        --font: "Fredoka", ui-rounded, "Segoe UI", system-ui, sans-serif;
+        --script: "Caveat", "Bradley Hand", cursive;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #241829;
+          --dot: #3a2740;
+          --surface: #34243b;
+          --ink: #ffe6f1;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #241829;
+        --dot: #3a2740;
+        --surface: #34243b;
+        --ink: #ffe6f1;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font);
+        color: var(--ink);
+        background: var(--bg) radial-gradient(var(--dot) 2px, transparent 2px) 0
+          0/24px 24px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 14px 16px 40px;
+        position: relative;
+      }
+      header {
+        text-align: center;
+        padding: 10px 0 16px;
+      }
+      h1 {
+        font-family: var(--script);
+        font-size: clamp(46px, 9vw, 72px);
+        margin: 0;
+        line-height: 1;
+        color: var(--rose);
+        text-shadow: 3px 3px 0 var(--ink);
+        letter-spacing: 1px;
+      }
+      header p {
+        margin: 6px 0 0;
+        font-size: 15px;
+        opacity: 0.85;
+      }
+      .deco {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        color: var(--rose);
+        pointer-events: none;
+        animation: fl 5s ease-in-out infinite;
+        opacity: 0.9;
+      }
+      @keyframes fl {
+        50% {
+          transform: translateY(-10px) rotate(8deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .deco {
+          animation: none;
+        }
+        * {
+          transition: none !important;
+        }
+      }
+      .grid {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      @media (min-width: 860px) {
+        .grid {
+          grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+          align-items: start;
+        }
+      }
+      .card {
+        background: var(--surface);
+        border: 3px solid var(--ink);
+        border-radius: var(--r);
+        box-shadow: var(--sh);
+        padding: 14px;
+        position: relative;
+      }
+      .card h2 {
+        font-family: var(--script);
+        font-size: 28px;
+        margin: 0 0 8px;
+        color: var(--rose);
+        line-height: 1;
+      }
+      .stage {
+        position: relative;
+        aspect-ratio: 4/3;
+        border-radius: 16px;
+        overflow: hidden;
+        background: var(--lav);
+        border: 3px solid var(--ink);
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transform: scaleX(-1);
+      }
+      video.rear {
+        transform: none;
+      }
+      .ov {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+      }
+      #cd {
+        font-size: min(30vw, 170px);
+        font-weight: 600;
+        color: #fff;
+        text-shadow:
+          4px 4px 0 var(--rose),
+          -2px -2px 0 var(--rose);
+      }
+      #flash {
+        background: #fff;
+        opacity: 0;
+      }
+      #flash.go {
+        animation: fh 0.45s ease-out;
+      }
+      @keyframes fh {
+        from {
+          opacity: 0.95;
+        }
+        to {
+          opacity: 0;
+        }
+      }
+      #msg {
+        background: var(--lav);
+        color: #4a2e4f;
+        text-align: center;
+        padding: 18px;
+        pointer-events: auto;
+        gap: 10px;
+        align-content: center;
+      }
+      #msg b {
+        font-size: 20px;
+        display: block;
+        margin-bottom: 6px;
+      }
+      .tape {
+        position: absolute;
+        width: 78px;
+        height: 24px;
+        background: var(--butter);
+        border: 2px solid var(--ink);
+        opacity: 0.92;
+        top: -13px;
+        left: 24px;
+        transform: rotate(-6deg);
+        border-radius: 4px;
+        z-index: 2;
+      }
+      .tape.r {
+        left: auto;
+        right: 24px;
+        transform: rotate(5deg);
+        background: var(--mint);
+      }
+      .lbl {
+        font-weight: 600;
+        font-size: 14px;
+        margin: 14px 0 7px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        font: 500 15px var(--font);
+        color: var(--ink);
+        background: var(--surface);
+        border: 2.5px solid var(--ink);
+        border-radius: 999px;
+        padding: 6px 13px;
+        cursor: pointer;
+        box-shadow: 2px 2px 0 var(--ink);
+        transition: transform 0.1s;
+      }
+      .chip:active {
+        transform: translate(2px, 2px);
+        box-shadow: 0 0 0 var(--ink);
+      }
+      .chip.on {
+        background: var(--pink);
+        color: var(--on-accent);
+      }
+      .num {
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .btn {
+        font: 600 18px var(--font);
+        color: var(--on-accent);
+        background: var(--rose);
+        border: 3px solid var(--ink);
+        border-radius: 999px;
+        padding: 12px 24px;
+        cursor: pointer;
+        box-shadow: var(--sh);
+        transition: transform 0.1s;
+      }
+      .btn:active {
+        transform: translate(3px, 3px);
+        box-shadow: 0 0 0 var(--ink);
+      }
+      .btn.alt {
+        background: var(--butter);
+      }
+      .btn.mint {
+        background: var(--mint);
+      }
+      .btn:disabled,
+      .chip:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .shutter-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        margin-top: 16px;
+      }
+      .shutter {
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background: var(--rose);
+        border: 4px solid var(--ink);
+        box-shadow: var(--sh);
+        cursor: pointer;
+        position: relative;
+      }
+      .shutter::after {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        opacity: 0.85;
+      }
+      .shutter:active {
+        transform: translate(3px, 3px);
+        box-shadow: none;
+      }
+      .shutter:disabled {
+        opacity: 0.5;
+      }
+      .round {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        font-size: 22px;
+        padding: 0;
+      }
+      .slots {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+        justify-content: center;
+      }
+      .slot {
+        width: 70px;
+        aspect-ratio: 4/3;
+        border: 2.5px dashed var(--ink);
+        border-radius: 10px;
+        background: var(--surface);
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        opacity: 0.9;
+      }
+      .slot img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .slot.f {
+        border-style: solid;
+      }
+      .hint {
+        font-size: 13px;
+        opacity: 0.75;
+        margin: 10px 0 0;
+        text-align: center;
+      }
+      .hidden {
+        display: none !important;
+      }
+      #res {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      @media (min-width: 860px) {
+        #res {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+      }
+      .stripbox {
+        display: grid;
+        place-items: center;
+        background: var(--lav);
+        border: 3px solid var(--ink);
+        border-radius: 16px;
+        padding: 20px;
+        min-height: 300px;
+      }
+      #strip {
+        max-width: 100%;
+        max-height: 74vh;
+        width: auto;
+        height: auto;
+        border: 3px solid var(--ink);
+        box-shadow: var(--sh);
+        background: #fff;
+        transform: rotate(-1.5deg);
+      }
+      .sw {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 3px solid var(--ink);
+        cursor: pointer;
+        box-shadow: 2px 2px 0 var(--ink);
+        padding: 0;
+      }
+      .sw.on {
+        outline: 3px solid var(--rose);
+        outline-offset: 2px;
+      }
+      .acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+      }
+      #fb {
+        margin-top: 16px;
+        text-align: center;
+      }
+      #fb img {
+        max-width: 100%;
+        max-height: 60vh;
+        border: 3px solid var(--ink);
+      }
+      hr {
+        border: 0;
+        border-top: 2.5px dashed var(--ink);
+        opacity: 0.2;
+        margin: 14px 0;
+      }
+      .ic {
+        width: 1.15em;
+        height: 1.15em;
+        flex: none;
+        display: block;
+      }
+      i[data-ic] {
+        display: inline-flex;
+        font-style: normal;
+      }
+      .hi {
+        color: var(--rose);
+        display: inline-flex;
+        vertical-align: middle;
+        margin-left: 4px;
+      }
+      .hi .ic {
+        width: 0.62em;
+        height: 0.62em;
+        fill: currentColor;
+        stroke: var(--ink);
+        stroke-width: 1.6;
+        filter: drop-shadow(3px 3px 0 var(--ink));
+      }
+      .deco .ic {
+        width: 100%;
+        height: 100%;
+      }
+      .chip,
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+      .round .ic {
+        width: 22px;
+        height: 22px;
+      }
+      .dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid var(--ink);
+      }
+      #msg .row {
+        justify-content: center;
+      }
+      .spin {
+        display: block;
+        margin: 0 auto 10px;
+        width: 36px;
+        height: 36px;
+        animation: fl 2s ease-in-out infinite;
+      }
+      .chip,
+      .btn,
+      .sw,
+      .shutter {
+        transition:
+          transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1),
+          box-shadow 0.18s,
+          background 0.25s;
+      }
+      @media (hover: hover) {
+        .chip:hover {
+          transform: translate(-1px, -2px);
+          box-shadow: 3px 4px 0 var(--ink);
+        }
+        .btn:hover {
+          transform: translate(-1px, -2px);
+          box-shadow: 5px 6px 0 var(--ink);
+        }
+        .sw:hover {
+          transform: scale(1.14);
+        }
+        .shutter:hover {
+          transform: scale(1.05);
+        }
+      }
+      .chip:active,
+      .btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 0 0 0 var(--ink);
+      }
+      .btn.done {
+        background: var(--mint);
+      }
+      .shutter::before {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 3px solid var(--rose);
+        animation: ring 2.4s ease-out infinite;
+        opacity: 0;
+      }
+      .shutter:disabled::before {
+        display: none;
+      }
+      @keyframes ring {
+        0% {
+          transform: scale(1);
+          opacity: 0.7;
+        }
+        100% {
+          transform: scale(1.45);
+          opacity: 0;
+        }
+      }
+      @keyframes up {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+      }
+      @keyframes vin {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.98);
+        }
+      }
+      header {
+        animation: up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      #booth,
+      #res {
+        animation: vin 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      #booth .card:first-child {
+        animation: up 0.7s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      #booth .card:last-child {
+        animation: up 0.7s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      .pop {
+        display: inline-block;
+        animation: pop 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(0.3) rotate(-12deg);
+          opacity: 0;
+        }
+        25% {
+          transform: scale(1.15) rotate(3deg);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(0.9);
+          opacity: 0.2;
+        }
+      }
+      .slot.new {
+        animation: slot 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+      }
+      @keyframes slot {
+        from {
+          transform: scale(0.4) rotate(-10deg);
+          opacity: 0;
+        }
+      }
+      #strip.print {
+        animation: print 1.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+      }
+      @keyframes print {
+        from {
+          clip-path: inset(0 0 100% 0);
+          transform: translateY(-40px) rotate(-1.5deg);
+        }
+        to {
+          clip-path: inset(0);
+          transform: rotate(-1.5deg);
+        }
+      }
+      #fb {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(40, 20, 45, 0.6);
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        margin: 0;
+        animation: fade 0.25s both;
+      }
+      #fb .mbox {
+        background: var(--surface);
+        border: 3px solid var(--ink);
+        border-radius: var(--r);
+        box-shadow: var(--sh);
+        padding: 14px;
+        max-width: min(92vw, 420px);
+        text-align: center;
+        position: relative;
+        animation: pop2 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+      }
+      #fb img {
+        max-height: 70vh;
+        width: auto;
+        max-width: 100%;
+      }
+      #fbx {
+        position: absolute;
+        top: -16px;
+        right: -12px;
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes pop2 {
+        from {
+          transform: scale(0.85);
+          opacity: 0;
+        }
+      }
+
+      .zoom-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .zoom-controls input {
+        width: min(45%, 180px);
+        accent-color: var(--rose);
+      }
+      #zoomValue {
+        min-width: 42px;
+        text-align: center;
+        font-weight: 600;
+      }
+      .strip-edit {
+        margin-top: 16px;
+        display: grid;
+        gap: 8px;
+      }
+      .strip-edit input {
+        width: 100%;
+        font: 500 16px var(--font);
+        padding: 10px 12px;
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--ink);
+      }
+
+      #livePreview {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        object-fit: fill;
+      }
+      #livePreview[hidden] {
+        display: none;
+      }
+      @media (max-width: 600px) {
+        .wrap {
+          padding: 10px 10px max(24px, env(safe-area-inset-bottom));
+        }
+        .card {
+          padding: 10px;
+        }
+        .chip,
+        .btn {
+          min-height: 44px;
+        }
+        .zoom-controls .chip {
+          min-width: 44px;
+        }
+        .stripbox {
+          padding: 12px;
+          min-height: 0;
+        }
+        .slots {
+          gap: 5px;
+        }
+        .slot {
+          min-width: 0;
+          flex: 0 1 70px;
+        }
+        .acts .btn {
+          flex: 1;
+        }
+        .strip-edit input {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <i class="deco" data-ic="flower" style="top: 20px; left: 4%"></i
+      ><i
+        class="deco"
+        data-ic="heart"
+        style="top: 50px; right: 5%; animation-delay: 1s"
+      ></i
+      ><i
+        class="deco"
+        data-ic="sparkle"
+        style="top: 150px; left: 1%; animation-delay: 2s"
+      ></i>
+      <header>
+        <h1>photobooth <i class="hi" data-ic="heart"></i></h1>
+      </header>
+
+      <section id="booth" class="grid">
+        <div class="card">
+          <span class="tape"></span><span class="tape r"></span>
+          <div class="stage">
+            <video id="v" autoplay playsinline muted></video
+            ><canvas id="livePreview" width="800" height="600" hidden></canvas>
+            <div class="ov" id="cd"></div>
+            <div class="ov" id="flash"></div>
+            <div class="ov" id="msg">
+              <div>
+                <i class="spin" data-ic="camera"></i
+                ><span id="msgt">Starting camera</span>
+              </div>
+              <div class="row">
+                <button class="chip" id="retry">
+                  <i data-ic="again"></i>Retry</button
+                ><button class="chip" id="up">
+                  <i data-ic="image"></i>Upload
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="slots" id="slots"></div>
+          <div class="zoom-controls">
+            <button class="chip" id="zoomOut" aria-label="Zoom out">−</button>
+            <input
+              id="zoom"
+              type="range"
+              min="1"
+              max="3"
+              step="0.1"
+              value="1"
+              aria-label="Camera zoom"
+            />
+            <span id="zoomValue">1.0×</span>
+            <button class="chip" id="zoomIn" aria-label="Zoom in">+</button>
+          </div>
+          <div class="shutter-row">
+            <button
+              class="chip round"
+              id="flip"
+              title="Flip camera"
+              aria-label="Flip camera"
+            >
+              <i data-ic="flip"></i>
+            </button>
+            <button
+              class="shutter"
+              id="snap"
+              aria-label="Start photobooth countdown"
+            ></button>
+            <button
+              class="chip round"
+              id="up2"
+              title="Upload photos"
+              aria-label="Upload photos"
+            >
+              <i data-ic="image"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="lbl">Number of photos</div>
+          <div class="row" id="counts"></div>
+          <hr />
+          <div class="lbl">Filters</div>
+          <div class="row" id="filters"></div>
+          <hr />
+          <div class="lbl">Effects</div>
+          <div class="row" id="fxs"></div>
+        </div>
+      </section>
+
+      <section id="res" class="grid hidden">
+        <div class="stripbox"><canvas id="strip"></canvas></div>
+        <div class="card">
+          <div class="row" id="frames"></div>
+          <div class="strip-edit">
+            <label for="stripText">Strip title</label>
+            <input
+              id="stripText"
+              type="text"
+              maxlength="40"
+              value="photobooth"
+              placeholder="Enter strip title"
+            />
+            <label for="stripDate">Date / subtitle</label>
+            <input
+              id="stripDate"
+              type="text"
+              maxlength="50"
+              placeholder="Enter date or subtitle"
+            />
+          </div>
+          <div class="acts">
+            <button class="btn" id="dl">
+              <i data-ic="download"></i><span>Download</span>
+            </button>
+            <button class="btn mint" id="sharePhoto">
+              <span>Share</span>
+            </button>
+            <button class="btn alt" id="again">
+              <i data-ic="again"></i><span>Retake</span>
+            </button>
+          </div>
+          <p class="hint" id="saveHelp" aria-live="polite">
+            Download saves to your device.
+          </p>
+          <div id="fb" class="hidden">
+            <div class="mbox">
+              <button class="chip round" id="fbx" aria-label="Close">
+                <i data-ic="close"></i></button
+              ><img id="fbi" alt="Your photo strip" />
+              <p class="hint">Press and hold to save</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <input type="file" id="file" accept="image/*" multiple hidden />
+
+    <script>
+      const $ = (s) => document.querySelector(s),
+        W = 800,
+        H = 600;
+      const I = {
+        flip: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>',
+        image:
+          '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5L5 21"/>',
+        download:
+          '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>',
+        again: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+        camera:
+          '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+        close: '<path d="M6 6l12 12M18 6 6 18"/>',
+        check: '<path d="m5 12 5 5 9-10"/>',
+        sparkle:
+          '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/>',
+        heart:
+          '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+        glow: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+        grain:
+          '<g fill="currentColor" stroke="none"><circle cx="6" cy="7" r="1.5"/><circle cx="13" cy="5" r="1.5"/><circle cx="18" cy="10" r="1.5"/><circle cx="9" cy="13" r="1.5"/><circle cx="16" cy="17" r="1.5"/><circle cx="6" cy="19" r="1.5"/></g>',
+        vig: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+        date: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+        flower:
+          '<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C10 6 11 3 12 3s2 3 0 6.5zM14.5 12C18 10 21 11 21 12s-3 2-6.5 0zM12 14.5c2 3.5 1 6.5 0 6.5s-2-3 0-6.5zM9.5 12C6 14 3 13 3 12s3-2 6.5 0z"/>',
+      };
+      I.hearts = I.heart;
+      const ic = (n) =>
+        '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        I[n] +
+        "</svg>";
+      const hyd = () =>
+        document
+          .querySelectorAll("[data-ic]")
+          .forEach((e) => (e.innerHTML = ic(e.dataset.ic)));
+      // Strong colour grades: CSS filters are applied by the browser to the live video
+      // and by the canvas when taking a photo. Tint is a multiply layer, preserving shadows.
+      const FILTERS = [
+        { n: "Original", css: "none", t: null },
+        {
+          n: "Soft",
+          css: "brightness(1.12) contrast(.9) saturate(1.35)",
+          t: [255, 195, 222, 0.12],
+        },
+        {
+          n: "Peach",
+          css: "brightness(1.06) contrast(1.08) saturate(1.8) sepia(.18)",
+          t: [255, 158, 85, 0.16],
+        },
+        {
+          n: "Dreamy",
+          css: "brightness(1.17) contrast(.85) saturate(1.5)",
+          t: [194, 154, 255, 0.18],
+        },
+        {
+          n: "Film",
+          css: "contrast(1.2) saturate(.85) sepia(.35)",
+          t: [255, 202, 120, 0.12],
+        },
+        {
+          n: "Cool",
+          css: "contrast(1.12) saturate(1.5) brightness(1.05)",
+          t: [115, 183, 255, 0.2],
+        },
+        { n: "B&W", css: "grayscale(1) contrast(1.2)", t: null },
+        {
+          n: "Crimson",
+          css: "grayscale(1) contrast(1.3) brightness(1.12)",
+          t: [255, 18, 35, 0.88],
+        },
+        {
+          n: "Electric Blue",
+          css: "grayscale(1) contrast(1.25) brightness(1.2)",
+          t: [35, 95, 255, 0.86],
+        },
+        {
+          n: "Hot Pink",
+          css: "contrast(1.2) saturate(2.2) brightness(1.05)",
+          t: [255, 48, 143, 0.43],
+        },
+        {
+          n: "Golden Hour",
+          css: "contrast(1.15) saturate(1.8) sepia(.3)",
+          t: [255, 160, 45, 0.35],
+        },
+        {
+          n: "Violet",
+          css: "grayscale(1) contrast(1.2) brightness(1.18)",
+          t: [170, 55, 255, 0.74],
+        },
+        {
+          n: "Emerald",
+          css: "grayscale(1) contrast(1.25) brightness(1.2)",
+          t: [20, 235, 158, 0.8],
+        },
+        {
+          n: "Rose Haze",
+          css: "brightness(1.18) contrast(.88) saturate(1.7)",
+          t: [255, 135, 205, 0.32],
+        },
+        {
+          n: "Midnight",
+          css: "contrast(1.35) saturate(1.6) brightness(.85)",
+          t: [62, 90, 230, 0.38],
+        },
+        {
+          n: "Vintage",
+          css: "contrast(1.15) saturate(1.25) sepia(.45)",
+          t: [213, 153, 86, 0.2],
+        },
+        {
+          n: "Cyan",
+          css: "grayscale(1) contrast(1.2) brightness(1.15)",
+          t: [25, 220, 255, 0.8],
+        },
+      ];
+      const FX = [
+        { k: "glow", n: "soft glow", e: "🌷" },
+        { k: "sparkle", n: "sparkles", e: "✨" },
+        { k: "hearts", n: "hearts", e: "💗" },
+        { k: "grain", n: "film grain", e: "🎞️" },
+        { k: "vig", n: "vignette", e: "🌙" },
+        { k: "date", n: "date stamp", e: "📅" },
+      ];
+      const FRAMES = [
+        { n: "pink", c: "#FFC4DA", i: "#4A2E4F" },
+        { n: "lavender", c: "#DCCBFF", i: "#4A2E4F" },
+        { n: "mint", c: "#C9F2E0", i: "#4A2E4F" },
+        { n: "butter", c: "#FFF0A8", i: "#4A2E4F" },
+        { n: "cream", c: "#FFF8EE", i: "#4A2E4F" },
+        { n: "cocoa", c: "#5B3A4A", i: "#FFE6F1" },
+      ];
+      const S = {
+        n: 4,
+        f: 1,
+        fx: {},
+        frame: 0,
+        facing: "user",
+        photos: [],
+        busy: false,
+        stream: null,
+        zoom: 1,
+        title: "photobooth",
+        subtitle: new Date().toLocaleDateString("en-GB").replace(/\//g, " · "),
+      };
+      const v = $("#v"),
+        CAN = "filter" in CanvasRenderingContext2D.prototype;
+      let dl = null;
+      try {
+        window.claude
+          ?.use("downloads")
+          .then((d) => (dl = d))
+          .catch(() => {});
+      } catch (e) {}
+
+      /* ---------- UI ---------- */
+      function chips(box, items, on, fn, cls = "") {
+        box.innerHTML = "";
+        items.forEach((it, i) => {
+          const b = document.createElement("button");
+          b.className = "chip " + cls + (on(i) ? " on" : "");
+          b.innerHTML = it.h ?? it.t;
+          b.onclick = () => {
+            fn(i);
+          };
+          box.appendChild(b);
+        });
+      }
+      function drawUI() {
+        chips(
+          $("#counts"),
+          [1, 2, 3, 4].map((n) => ({ t: n })),
+          (i) => S.n === i + 1,
+          (i) => {
+            if (S.busy) return;
+            S.n = i + 1;
+            S.photos = [];
+            drawUI();
+          },
+          "num",
+        );
+        chips(
+          $("#filters"),
+          FILTERS.map((f) => ({
+            h:
+              '<span class="dot" style="background:' +
+              (f.t
+                ? "rgb(" + f.t.slice(0, 3) + ")"
+                : f.n === "B&W"
+                  ? "#888"
+                  : "#fff") +
+              '"></span>' +
+              f.n,
+          })),
+          (i) => S.f === i,
+          (i) => {
+            S.f = i;
+            updatePreviewStyle();
+            drawUI();
+          },
+        );
+        chips(
+          $("#fxs"),
+          FX.map((f) => ({ h: ic(f.k) + f.n })),
+          (i) => S.fx[FX[i].k],
+          (i) => {
+            S.fx[FX[i].k] = !S.fx[FX[i].k];
+            drawUI();
+          },
+        );
+        const sl = $("#slots");
+        sl.innerHTML = "";
+        for (let i = 0; i < S.n; i++) {
+          const d = document.createElement("div");
+          d.className = "slot";
+          if (S.photos[i]) {
+            d.classList.add("f");
+            if (S.busy && i === S.photos.length - 1) d.classList.add("new");
+            const im = new Image();
+            im.src = S.photos[i].toDataURL("image/jpeg", 0.5);
+            d.appendChild(im);
+          } else d.textContent = i + 1;
+          sl.appendChild(d);
+        }
+        updatePreviewStyle();
+      }
+
+      /* ---------- camera ---------- */
+      let cameraRequest = 0;
+      async function cam() {
+        const request = ++cameraRequest;
+        $("#msg").classList.remove("hidden");
+        $("#msgt").textContent = "Starting camera";
+        S.stream?.getTracks().forEach((t) => t.stop());
+        try {
+          if (!navigator.mediaDevices?.getUserMedia) throw 0;
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: S.facing,
+              width: { ideal: 1280 },
+              height: { ideal: 960 },
+            },
+            audio: false,
+          });
+          if (request !== cameraRequest) {
+            stream.getTracks().forEach((t) => t.stop());
+            return;
+          }
+          S.stream = stream;
+          v.srcObject = stream;
+          await v.play();
+          v.classList.toggle("rear", S.facing !== "user");
+          setZoom(S.zoom);
+          $("#msg").classList.add("hidden");
+        } catch (e) {
+          if (request !== cameraRequest) return;
+          $("#msgt").textContent =
+            "Camera unavailable. Use HTTPS or localhost and allow camera access, or upload photos.";
+        }
+      }
+
+      /* ---------- drawing ---------- */
+      const star = (c, x, y, r) => {
+        c.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4 - Math.PI / 2,
+            q = i % 2 ? r * 0.25 : r;
+          c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+        }
+        c.closePath();
+        c.fill();
+      };
+      const heart = (c, x, y, s) => {
+        c.beginPath();
+        c.moveTo(x, y + s * 0.3);
+        c.bezierCurveTo(
+          x,
+          y - s * 0.2,
+          x - s * 0.6,
+          y - s * 0.2,
+          x - s * 0.6,
+          y + s * 0.2,
+        );
+        c.bezierCurveTo(x - s * 0.6, y + s * 0.6, x, y + s * 0.8, x, y + s);
+        c.bezierCurveTo(
+          x,
+          y + s * 0.8,
+          x + s * 0.6,
+          y + s * 0.6,
+          x + s * 0.6,
+          y + s * 0.2,
+        );
+        c.bezierCurveTo(
+          x + s * 0.6,
+          y - s * 0.2,
+          x,
+          y - s * 0.2,
+          x,
+          y + s * 0.3,
+        );
+        c.fill();
+      };
+      let seed = 12345;
+      const random = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const rnd = (a, b) => a + random() * (b - a);
+      function manual(c, p) {
+        const d = c.getImageData(0, 0, W, H),
+          a = d.data;
+        for (let i = 0; i < a.length; i += 4) {
+          let r = a[i] * p[0],
+            g = a[i + 1] * p[0],
+            b = a[i + 2] * p[0];
+          r = (r - 128) * p[1] + 128;
+          g = (g - 128) * p[1] + 128;
+          b = (b - 128) * p[1] + 128;
+          const l = 0.3 * r + 0.59 * g + 0.11 * b;
+          r = l + (r - l) * p[2];
+          g = l + (g - l) * p[2];
+          b = l + (b - l) * p[2];
+          if (p[3]) {
+            r = g = b = l;
+          }
+          a[i] = r;
+          a[i + 1] = g;
+          a[i + 2] = b;
+        }
+        c.putImageData(d, 0, 0);
+      }
+      function render(src, sw0, sh0, mirror) {
+        seed = 12345;
+        const cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        const c = cv.getContext("2d"),
+          f = FILTERS[S.f];
+        let sw = sw0,
+          sh = sh0;
+        if (sw / sh > 4 / 3) sw = (sh * 4) / 3;
+        else sh = (sw * 3) / 4;
+        if (src === v) {
+          sw /= S.zoom;
+          sh /= S.zoom;
+        }
+        c.save();
+        if (mirror) {
+          c.translate(W, 0);
+          c.scale(-1, 1);
+        }
+        if (CAN) c.filter = f.css;
+        c.drawImage(src, (sw0 - sw) / 2, (sh0 - sh) / 2, sw, sh, 0, 0, W, H);
+        c.restore();
+
+        if (f.t) {
+          c.fillStyle = `rgba(${f.t[0]},${f.t[1]},${f.t[2]},${f.t[3]})`;
+          c.globalCompositeOperation = "multiply";
+          c.fillRect(0, 0, W, H);
+          c.globalCompositeOperation = "source-over";
+        }
+        // Composite the exact same cached effects shown in the live preview.
+        if (live.width && live.height) {
+          drawEffectsPreview();
+          c.drawImage(live, 0, 0, W, H);
+        }
+        return cv;
+      }
+      function flash() {
+        const f = $("#flash");
+        f.classList.remove("go");
+        void f.offsetWidth;
+        f.classList.add("go");
+      }
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      /* ---------- sequence ---------- */
+      async function run() {
+        if (S.busy || $("#msg").classList.contains("hidden") === false) return;
+        S.busy = true;
+        S.photos = [];
+        drawUI();
+        setBusy(true);
+        for (let i = 0; i < S.n; i++) {
+          for (let k = 3; k > 0; k--) {
+            $("#cd").innerHTML = '<span class="pop">' + k + "</span>";
+            await wait(900);
+          }
+          $("#cd").textContent = "";
+          flash();
+          S.photos.push(
+            render(v, v.videoWidth, v.videoHeight, S.facing === "user"),
+          );
+          drawUI();
+          await wait(650);
+        }
+        S.busy = false;
+        setBusy(false);
+        showRes();
+      }
+      function setBusy(b) {
+        ["#snap", "#flip", "#up2", "#zoom", "#zoomIn", "#zoomOut"].forEach(
+          (s) => ($(s).disabled = b),
+        );
+      }
+      async function fromFiles(files) {
+        const fs = [...files].slice(0, S.n);
+        if (!fs.length) return;
+        S.photos = [];
+        for (const f of fs) {
+          try {
+            const b = await createImageBitmap(f);
+            S.photos.push(render(b, b.width, b.height, false));
+          } catch (e) {}
+        }
+        if (S.photos.length) {
+          S.n = S.photos.length;
+          showRes();
+        }
+      }
+
+      /* ---------- strip ---------- */
+      function build() {
+        const n = S.photos.length,
+          pad = 36,
+          pw = 568,
+          ph = 426,
+          gap = 22,
+          foot = 124,
+          Wd = 640,
+          Ht = pad + n * ph + (n - 1) * gap + foot,
+          fr = FRAMES[S.frame];
+        const cv = $("#strip");
+        cv.width = Wd;
+        cv.height = Ht;
+        const c = cv.getContext("2d");
+        c.fillStyle = fr.c;
+        c.fillRect(0, 0, Wd, Ht);
+        const rr = (x, y, w, h, r) => {
+          c.beginPath();
+          c.moveTo(x + r, y);
+          c.arcTo(x + w, y, x + w, y + h, r);
+          c.arcTo(x + w, y + h, x, y + h, r);
+          c.arcTo(x, y + h, x, y, r);
+          c.arcTo(x, y, x + w, y, r);
+          c.closePath();
+        };
+        S.photos.forEach((p, i) => {
+          const y = pad + i * (ph + gap);
+          c.save();
+          rr(pad, y, pw, ph, 14);
+          c.clip();
+          c.drawImage(p, pad, y, pw, ph);
+          c.restore();
+          rr(pad, y, pw, ph, 14);
+          c.lineWidth = 5;
+          c.strokeStyle = "rgba(255,255,255,.95)";
+          c.stroke();
+        });
+        const fy = Ht - foot;
+        c.fillStyle = fr.i;
+        c.textAlign = "center";
+        const title = S.title.trim();
+        c.font = "700 58px Caveat,cursive";
+        let size = 58;
+        while (c.measureText(title).width > 480 && size > 18) {
+          size -= 2;
+          c.font = `700 ${size}px Caveat,cursive`;
+        }
+        c.fillText(title, Wd / 2, fy + 62);
+        c.font = "500 22px Fredoka,sans-serif";
+        c.globalAlpha = 0.8;
+        c.fillText(S.subtitle, Wd / 2, fy + 96, 480);
+        c.globalAlpha = 1;
+        star(c, 45, fy + 48, 12);
+        star(c, Wd - 45, fy + 48, 12);
+        heart(c, 40, fy + 80, 13);
+        heart(c, Wd - 40, fy + 80, 13);
+      }
+      function showRes() {
+        $("#booth").classList.add("hidden");
+        $("#res").classList.remove("hidden");
+        $("#fb").classList.add("hidden");
+        const sc = $("#strip");
+        sc.classList.remove("print");
+        void sc.offsetWidth;
+        sc.classList.add("print");
+        chips(
+          $("#frames"),
+          FRAMES.map((f) => ({ t: "" })),
+          (i) => false,
+          () => {},
+        );
+        const box = $("#frames");
+        box.innerHTML = "";
+        FRAMES.forEach((f, i) => {
+          const b = document.createElement("button");
+          b.className = "sw" + (i === S.frame ? " on" : "");
+          b.style.background = f.c;
+          b.title = f.n;
+          b.setAttribute("aria-label", f.n + " frame");
+          b.onclick = () => {
+            S.frame = i;
+            showRes2();
+          };
+          box.appendChild(b);
+        });
+        (document.fonts?.load
+          ? Promise.all([
+              document.fonts.load("700 58px Caveat"),
+              document.fonts.load("500 22px Fredoka"),
+            ]).catch(() => {})
+          : Promise.resolve()
+        ).then(() => build());
+        scrollTo({ top: 0, behavior: "smooth" });
+      }
+      function showRes2() {
+        [...$("#frames").children].forEach((b, i) =>
+          b.classList.toggle("on", i === S.frame),
+        );
+        build();
+      }
+      // Browsers cannot silently write to Photos/Gallery. Download to device first;
+      // on supported phones, the share sheet also offers Save Image / Save to Photos.
+      let exportBlob = null,
+        exportUrl = null;
+      function prepareExport() {
+        const cv = $("#strip");
+        return new Promise((resolve, reject) =>
+          cv.toBlob(
+            (b) => (b ? resolve(b) : reject(new Error("Image export failed"))),
+            "image/png",
+          ),
+        );
+      }
+      async function download() {
+        const blob = await prepareExport();
+        if (exportUrl) URL.revokeObjectURL(exportUrl);
+        exportBlob = blob;
+        exportUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = exportUrl;
+        a.download = "photobooth-" + Date.now() + ".png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        $("#saveHelp").textContent =
+          "Download requested. Find the PNG in Downloads or Files; move it to Photos/Gallery if needed.";
+        return true;
+      }
+      async function sharePhoto() {
+        try {
+          const blob = await prepareExport();
+          const file = new File([blob], "photobooth.png", {
+            type: "image/png",
+          });
+          if (navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ files: [file], title: "Photobooth strip" });
+            return;
+          }
+        } catch (e) {
+          if (e.name === "AbortError") return;
+        }
+        $("#saveHelp").textContent =
+          "Sharing is unavailable here. Use Download, then save the PNG from Files to your gallery.";
+      }
+      // The live camera stays a native video element. No video-frame readbacks,
+      // full-resolution canvas allocations or animation loop while previewing.
+      const live = $("#livePreview"),
+        liveCtx = live.getContext("2d");
+      const tint = document.createElement("div");
+      tint.id = "liveTint";
+      $(".stage").insertBefore(tint, live);
+      const style = document.createElement("style");
+      style.textContent = `
+.stage{isolation:isolate;background:#000}
+#liveTint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;z-index:1}
+#livePreview{z-index:2} .ov{z-index:3} #msg{z-index:5}
+`;
+      document.head.appendChild(style);
+      function updatePreviewStyle() {
+        const f = FILTERS[S.f];
+        v.style.filter = f.css;
+        tint.style.background = f.t
+          ? `rgba(${f.t[0]},${f.t[1]},${f.t[2]},${f.t[3]})`
+          : "transparent";
+        drawEffectsPreview();
+      }
+      function drawEffectsPreview() {
+        const c = liveCtx,
+          fx = S.fx;
+        seed = 12345;
+        c.clearRect(0, 0, W, H);
+        if (fx.glow) {
+          const g = c.createRadialGradient(
+            W * 0.25,
+            H * 0.1,
+            20,
+            W * 0.25,
+            H * 0.1,
+            W * 0.8,
+          );
+          g.addColorStop(0, "rgba(255,200,225,.55)");
+          g.addColorStop(1, "rgba(255,200,225,0)");
+          c.fillStyle = g;
+          c.fillRect(0, 0, W, H);
+        }
+        if (fx.vig) {
+          const g = c.createRadialGradient(
+            W / 2,
+            H / 2,
+            H * 0.4,
+            W / 2,
+            H / 2,
+            W * 0.75,
+          );
+          g.addColorStop(0, "rgba(74,46,79,0)");
+          g.addColorStop(1, "rgba(74,46,79,.38)");
+          c.fillStyle = g;
+          c.fillRect(0, 0, W, H);
+        }
+        if (fx.grain) {
+          // Small reusable noise tile, drawn once per setting change.
+          const tile = document.createElement("canvas");
+          tile.width = 128;
+          tile.height = 128;
+          const tc = tile.getContext("2d"),
+            d = tc.createImageData(128, 128);
+          for (let i = 0; i < d.data.length; i += 4) {
+            const n = random() * 255;
+            d.data[i] = d.data[i + 1] = d.data[i + 2] = n;
+            d.data[i + 3] = 38;
+          }
+          tc.putImageData(d, 0, 0);
+          c.fillStyle = c.createPattern(tile, "repeat");
+          c.fillRect(0, 0, W, H);
+        }
+        if (fx.sparkle) {
+          c.fillStyle = "#fff";
+          c.shadowColor = "rgba(255,255,255,.95)";
+          c.shadowBlur = 14;
+          for (let i = 0; i < 16; i++)
+            star(c, rnd(20, W - 20), rnd(20, H - 20), rnd(6, 20));
+          c.shadowBlur = 0;
+        }
+        if (fx.hearts) {
+          const cols = ["#FF7AA8", "#FFB8D1", "#FFF", "#DCCBFF"];
+          for (let i = 0; i < 9; i++) {
+            c.globalAlpha = 0.88;
+            c.fillStyle = cols[i % 4];
+            c.save();
+            c.translate(rnd(30, W - 30), rnd(30, H - 50));
+            c.rotate(rnd(-0.5, 0.5));
+            heart(c, 0, 0, rnd(18, 40));
+            c.restore();
+          }
+          c.globalAlpha = 1;
+        }
+        if (fx.date) {
+          c.font = "600 26px Fredoka,sans-serif";
+          c.textAlign = "right";
+          c.fillStyle = "#FFB347";
+          c.shadowColor = "rgba(0,0,0,.4)";
+          c.shadowBlur = 4;
+          c.fillText(
+            new Date().toLocaleDateString("en-GB").replace(/\//g, "."),
+            W - 24,
+            H - 22,
+          );
+          c.shadowBlur = 0;
+        }
+        live.hidden = false;
+      }
+      /* ---------- wire up ---------- */
+      $("#sharePhoto").onclick = sharePhoto;
+      $("#snap").onclick = run;
+      $("#flip").onclick = () => {
+        S.facing = S.facing === "user" ? "environment" : "user";
+        cam();
+      };
+      $("#retry").onclick = cam;
+      ["#up", "#up2"].forEach((s) => ($(s).onclick = () => $("#file").click()));
+      $("#file").onchange = (e) => {
+        fromFiles(e.target.files);
+        e.target.value = "";
+      };
+      $("#dl").onclick = async () => {
+        const b = $("#dl"),
+          s = b.querySelector("span"),
+          i = b.querySelector("i");
+        if (b.disabled) return;
+        b.disabled = true;
+        s.textContent = "Saving";
+        let ok = false;
+        try {
+          ok = await download();
+        } catch (e) {}
+        b.disabled = false;
+        if (ok) {
+          b.classList.add("done");
+          s.textContent = "Downloaded";
+          i.innerHTML = ic("check");
+          setTimeout(() => {
+            b.classList.remove("done");
+            s.textContent = "Download";
+            i.innerHTML = ic("download");
+          }, 2200);
+        } else s.textContent = "Download";
+      };
+      $("#fbx").onclick = () => $("#fb").classList.add("hidden");
+      $("#again").onclick = () => {
+        S.photos = [];
+        $("#res").classList.add("hidden");
+        $("#booth").classList.remove("hidden");
+        drawUI();
+        if (!S.stream?.active) cam();
+      };
+      function setZoom(z) {
+        S.zoom = Math.max(1, Math.min(3, Math.round(z * 10) / 10));
+        $("#zoom").value = S.zoom;
+        $("#zoomValue").textContent = S.zoom.toFixed(1) + "×";
+        v.style.transform = `scaleX(${S.facing === "user" ? -1 : 1}) scale(${S.zoom})`;
+      }
+      $("#zoom").oninput = (e) => setZoom(Number(e.target.value));
+      $("#zoomIn").onclick = () => setZoom(S.zoom + 0.1);
+      $("#zoomOut").onclick = () => setZoom(S.zoom - 0.1);
+      $("#stripText").value = S.title;
+      $("#stripDate").value = S.subtitle;
+      $("#stripText").oninput = (e) => {
+        S.title = e.target.value;
+        build();
+      };
+      $("#stripDate").oninput = (e) => {
+        S.subtitle = e.target.value;
+        build();
+      };
+      hyd();
+      drawUI();
+      cam();
+    </script>
+  </body>
+</html>
